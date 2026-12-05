@@ -1,0 +1,1 @@
+tic -sx st.info
