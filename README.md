@@ -24,9 +24,60 @@ exactly those characters. The change is in `config.h`:
 | Down | `ESC [ B` / `ESC O B` | `^N` (`\016`) |
 | Left | `ESC [ D` / `ESC O D` | `^B` (`\002`) |
 | Right | `ESC [ C` / `ESC O C` | `^F` (`\006`) |
+| Mouse wheel up | `^Y` (`\031`) | `^P` (`\020`) |
+| Mouse wheel down | `^E` (`\005`) | `^N` (`\016`) |
 
 Outside Emacs the keys keep these meanings: Right at the DDT prompt is
 `^F`, a directory listing.
+
+## Scrollback
+
+This `st` has the suckless
+[scrollback patch](https://st.suckless.org/patches/scrollback/), with a
+history of 2000 lines (`HISTSIZE` in `st.c`). Scrolling happens in `st`
+only; nothing is sent to ITS.
+
+| Keys | Scrolls |
+|---|---|
+| Shift+PageUp / Shift+PageDown | one screen minus one line |
+| Shift+mouse wheel | 3 lines per notch |
+
+The plain mouse wheel sends `^P` / `^N` to the program, like the Up and
+Down keys (see the table above), so in Emacs it moves the cursor one
+line per notch.
+
+To change how many lines Shift+mouse wheel scrolls, edit `{.i = 3}` on
+the `ShiftMask` `Button4` / `Button5` lines of `mshortcuts` in
+`config.h` and rebuild.
+
+## Logging out
+
+After `:logout` the screen shows something like:
+
+```
+DB ITS 1652  Console 11 Free. 12:59:40
+```
+
+The telnet connection stays open for another 20 to 40 seconds; at this
+point `^Z` would log you in again. ITS's telnet server (TELSER) checks
+its terminal every 20 seconds and closes the connection only after
+finding it free twice in a row (`src/sysnet/telser.175` in the ITS
+sources). Then `telnet` exits, and `st` closes its window, as it always
+does when the program inside it ends.
+
+To close the window right away, escape to the telnet client with `^]`
+and type `quit`. On a German keyboard `]` is AltGr+9, which is awkward
+with Ctrl; press **Ctrl+5** instead. Under X11, Ctrl+5 sends the same
+character (0x1D) on any layout.
+
+`go.sh` writes `st`'s error output to `~/.cache/st-its.log`. ITS sends
+setup sequences for its `aaa` (Ann Arbor Ambassador) terminal type that
+`st` doesn't know; `st` ignores them and logs an `erresc: unknown ...`
+line for each.
+
+---
+
+*The original st README follows.*
 
 # st - simple terminal
 
